@@ -1,4 +1,4 @@
-const STORAGE_KEY = "numberQuestData";
+﻿const STORAGE_KEY = "numberQuestData";
 
 const MISSING_ENDINGS = [42, 49];
 
@@ -26,6 +26,30 @@ if (!data.specials) {
         42: null,
         49: null
     };
+    save();
+}
+
+const KANA_LIST = Array.from(
+    "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるろわをん"
+);
+
+// 通常は使われない文字、またはレアな文字
+const KANA_RARE = ["お", "し", "へ", "ん", "よ", "れ", "を"];
+
+const KANA_TRIVIA = {
+    "わ": "「わ」はレンタカー用です。",
+    "れ": "「れ」は軽自動車では黒ナンバー（事業用）、普通車では北海道や沖縄など「わ」が足りない地域のレンタカーで使われるレアな文字です。",
+    "り": "「り」は軽自動車の黒ナンバー（事業用）に使われます。",
+    "を": "「を」は普通車では事業用、軽自動車では自家用に使われます。見かける機会は少なめです。",
+    "よ": "「よ」は駐留軍人用の私有車両に使われる、ごくレアな文字です（全国で20台前後との情報があります）。",
+    "お": "「お」は通常使われません。「あ」「す」「む」などと紛らわしいためと言われますが、公式な説明はありません。",
+    "し": "「し」は通常使われません。「死」を連想させるためと言われますが、公式な説明はありません。",
+    "へ": "「へ」は通常使われません。「屁」の連想や「え」との聞き間違いのためと言われますが、公式な説明はありません。",
+    "ん": "「ん」は通常使われません。発音が難しく分かりにくいためと言われますが、公式な説明はありません。"
+};
+if (!data.kana) {
+    data.kana = {};
+    KANA_LIST.forEach(k => { data.kana[k] = null; });
     save();
 }
 
@@ -106,6 +130,7 @@ function render() {
     const skipButton = document.getElementById("skipButton");
     skipButton.style.display = isMissing(data.current) ? "block" : "none";
     renderExtraSpecials();
+    renderKana();
     const special42Button = document.getElementById("special42Button");
 
     if (special42Button) {
@@ -278,6 +303,10 @@ function importData(event) {
                         49: null
                     };
                 }
+                if (!data.kana) {
+                    data.kana = {};
+                    KANA_LIST.forEach(k => { data.kana[k] = null; });
+                }
                 save();
                 render();
                 alert(`${data.history.length}件の履歴を復元しました`);
@@ -355,6 +384,43 @@ function toggleSpecial(number) {
     }
     save();
     render();
+}
+
+function renderKana() {
+    const grid = document.getElementById("kanaGrid");
+    if (!grid) { return; }
+    grid.innerHTML = "";
+    let found = 0;
+
+    KANA_LIST.forEach(k => {
+        const hit = !!data.kana[k];
+        if (hit) { found++; }
+        const b = document.createElement("button");
+        b.textContent = k;
+        b.className = "setup " + (hit ? "special-found" : "special-not-found")
+            + (KANA_RARE.includes(k) ? " kana-rare" : "");
+        b.onclick = () => toggleKana(k);
+        grid.appendChild(b);
+    });
+
+    document.getElementById("kanaProgress").textContent =
+        `発見 ${found} / ${KANA_LIST.length}（点線は使われない・レアな文字）`;
+}
+
+function toggleKana(k) {
+    if (data.kana[k]) {
+        if (!confirm(`「${k}」の発見記録を削除しますか？`)) {
+            return;
+        }
+        data.kana[k] = null;
+        document.getElementById("kanaTrivia").textContent = "";
+    } else {
+        data.kana[k] = new Date().toISOString();
+        const note = KANA_TRIVIA[k] ? `💡 ${KANA_TRIVIA[k]}` : "";
+        document.getElementById("kanaTrivia").textContent = note;
+    }
+    save();
+    renderKana();
 }
 
 function hasMissingHunter() {

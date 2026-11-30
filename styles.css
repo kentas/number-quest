@@ -211,3 +211,21 @@ label {
 #historyToggleButton {
     margin-top: 15px;
 }
+
+.kana-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.kana-grid button {
+    padding: 10px 0;
+    font-size: 18px;
+    margin: 0;
+}
+
+.kana-grid .kana-rare {
+    outline: 2px dashed #f59e0b;
+}
+
