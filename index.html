@@ -2,100 +2,51 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
 
     <title>ナンバークエスト</title>
 
-    <link rel="manifest"
-          href="manifest.json">
-
-    <meta name="theme-color"
-          content="#0f172a">
-
-    <link rel="stylesheet"
-          href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
-
 <div class="container">
-
     <h1>🚗 ナンバークエスト</h1>
-
-    <div class="subtitle">
-        犬の散歩でナンバー探索 ver 1.1.1
-    </div>
+    <div class="subtitle">犬の散歩でナンバー探索 ver 1.1.1</div>
 
     <!-- プレート -->
     <div class="card">
-
         <div class="plate">
-
-            <div class="plate-top">
-                名古屋 300
-            </div>
-
+            <div class="plate-top">名古屋 300</div>
             <div class="plate-middle">
-
-                <span class="hiragana">
-                    あ
-                </span>
-
-                <span class="target"
-                      id="target">
-                </span>
-
+                <span class="hiragana">あ</span>
+                <span class="target" id="target"></span>
             </div>
-
         </div>
-
     </div>
 
     <!-- 現在の探索 -->
     <div class="card">
-
-        <div class="progress"
-             id="progress">
-        </div>
-
-        <div class="progress"
-             id="elapsed">
-        </div>
-
-        <div class="progress"
-             id="trivia">
-        </div>
-
-        <button class="found"
-                onclick="foundNumber()">
-
+        <div class="progress" id="progress"></div>
+        <div class="progress" id="elapsed"></div>
+        <div class="progress" id="trivia"></div>
+        <button class="found" onclick="foundNumber()">
             ✅ 発見した！
-
         </button>
 
-        <button class="undo"
-                onclick="undoLast()">
-
+        <button class="undo" onclick="undoLast()">
             ↩️ 間違えた！
-
         </button>
 
-        <button
-                id="skipButton"
-                class="undo"
-                style="display:none;"
-                onclick="skipCurrent()">
-
+        <button id="skipButton" class="undo" style="display:none;" onclick="skipCurrent()">
             ⏭️ スキップする
-
         </button>
-
     </div>
 
     <!-- 履歴 -->
     <div class="card">
-
         <h2>
             発見履歴
             (<span id="historyCount"></span>件)
@@ -103,110 +54,51 @@
 
         <div id="history"></div>
 
-        <button
-                id="historyToggleButton"
-                class="setup"
-                onclick="toggleHistory()">
-
+        <button id="historyToggleButton" class="setup" onclick="toggleHistory()">
             さらに表示
-
         </button>
-
     </div>
 
     <!-- 欠番コレクション -->
     <div class="card">
-
         <h2>🏅 欠番コレクション</h2>
-
         <h1 id="specialTitle"></h1>
-
-        <button
-                class="setup"
-                id="special42Button"
-                onclick="toggleSpecial(42)">
-        </button>
-
-        <button
-                class="setup"
-                id="special49Button"
-                onclick="toggleSpecial(49)">
-        </button>
-
+        <button id="special42Button" class="setup" onclick="toggleSpecial(42)"></button>
+        <button id="special49Button" class="setup" onclick="toggleSpecial(49)"></button>
     </div>
 
     <!-- バックアップ -->
     <details class="card settings-card">
-
-        <summary>
-            💾 バックアップ・復元
-        </summary>
-
+        <summary>💾 バックアップ・復元</summary>
         <br>
-
-        <button
-                class="setup"
-                onclick="exportData()">
-
+        <button class="setup" onclick="exportData()">
             💾 JSONを書き出し
-
         </button>
-
         <br><br>
-
-        <input
-                type="file"
-                id="importFile"
-                accept=".json"
-                onchange="importData(event)">
-
+        <input type="file" id="importFile" accept=".json" onchange="importData(event)">
     </details>
 
     <!-- 初期データ -->
     <details class="card settings-card">
-
-        <summary>
-            ⚙️ 初期データ設定
-        </summary>
-
+        <summary>⚙️ 初期データ設定</summary>
         <br>
 
-        <label>
-            最後に見つけた番号
-        </label>
-
-        <input
-                id="seedNumber"
-                type="number"
-                min="1"
-                max="9999">
-
+        <label>最後に見つけた番号</label>
+        <input id="seedNumber" type="number" min="1" max="9999"></input>
         <br><br>
 
-        <label>
-            発見日
-        </label>
-
-        <input
-                id="seedDate"
-                type="date">
-
+        <label>発見日</label>
+        <input id="seedDate" type="date"></input>
         <br><br>
 
-        <button
-                class="setup"
-                onclick="createSeedData()">
-
+        <button class="setup" onclick="createSeedData()">
             💾 初期データ作成
-
         </button>
-
     </details>
 
     <div class="footer">
         ブラウザ内に自動保存されます
     </div>
-
 </div>
 
 <script src="app.js"></script>
