@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <title>ナンバークエスト</title>
+
+    <link href="manifest.json" rel="manifest">
+    <meta content="#0f172a" name="theme-color">
+
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --green: #22c55e;
+            --orange: #f97316;
+            --line: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: sans-serif;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .progress {
+            text-align: center;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+        }
+
+        #elapsed {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #facc15;
+        }
+
+        #trivia{
+            margin-top:10px;
+            color:#facc15;
+            font-size:0.95rem;
+            line-height:1.4;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 16px;
+            padding: 22px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
+        .found {
+            background: var(--green);
+        }
+
+        .undo {
+            background: var(--orange);
+        }
+
+        .setup{
+            background:#2563eb;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .history-item {
+            border-bottom: 1px solid var(--line);
+            padding: 12px 0;
+        }
+
+        .history-number {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: .9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .plate {
+            background: #ffffff;
+            color: #000000;
+
+            width: 100%;
+            max-width: 380px;
+
+            margin: 20px auto;
+            padding: 12px 16px 24px 16px;
+
+            border: 3px solid #333;
+            border-radius: 12px;
+
+            box-shadow:
+                    0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .plate-top {
+            color: #0a7a2f;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .plate-middle {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .hiragana {
+            color: #0a7a2f;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .target {
+            color: #0a7a2f;
+            text-align: center;
+            font-family: sans-serif;
+
+            font-size: clamp(3rem, 10vw, 5rem);
+
+            font-weight: 900;
+            /*letter-spacing: 0.28em;*/
+            margin: 0;
+        }
+
+        .history-number{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            font-weight:bold;
+            font-size:1.1rem;
+        }
+
+        .history-number span{
+            font-size:0.9rem;
+            color:#cbd5e1;
+        }
+
+        .settings-card summary{
+            cursor:pointer;
+            font-size:1.2rem;
+            font-weight:bold;
+            user-select:none;
+        }
+
+        .settings-card[open] summary{
+            margin-bottom:15px;
+        }
+
+        .special-found{
+            background:#16a34a;
+        }
+
+        .special-not-found{
+            background:#475569;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🚗 ナンバークエスト</h1>
+    <div class="subtitle">犬の散歩でナンバー探索 ver 1.1.0</div>
+
+    <div class="card">
+        <div class="plate">
+
+            <div class="plate-top">
+                名古屋 300
+            </div>
+
+            <div class="plate-middle">
+                <span class="hiragana">あ</span>
+                <span class="target" id="target"></span>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card">
+
+        <div class="progress" id="progress"></div>
+        <div class="progress" id="elapsed"></div>
+        <div class="progress" id="trivia"></div>
+
+        <button class="found" onclick="foundNumber()">
+            ✅ 発見した！
+        </button>
+
+        <button class="undo" onclick="undoLast()">
+            ↩️ 間違えた！
+        </button>
+
+        <button
+                id="skipButton"
+                class="undo"
+                style="display:none;"
+                onclick="skipCurrent()">
+
+            ⏭️ スキップする
+
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>発見履歴</h2>
+        <div id="history"></div>
+    </div>
+
+    <div class="card">
+
+        <h2>🏅 欠番コレクション</h2>
+
+        <h1 id="specialTitle"></h1>
+
+        <button class="setup"
+                onclick="toggleSpecial(42)"
+                id="special42Button">
+        </button>
+
+        <button class="setup"
+                onclick="toggleSpecial(49)"
+                id="special49Button">
+        </button>
+    </div>
+
+    <details class="card settings-card">
+
+        <summary>
+            💾 バックアップ・復元
+        </summary>
+
+        <br>
+
+        <button class="setup" onclick="exportData()">
+            💾 JSONを書き出し
+        </button>
+
+        <br><br>
+
+        <input
+                type="file"
+                id="importFile"
+                accept=".json"
+                onchange="importData(event)"
+        >
+    </details>
+
+    <details class="card settings-card">
+
+        <summary>
+            ⚙️ 初期データ設定
+        </summary>
+
+        <br>
+
+        <label>最後に見つけた番号</label>
+        <input id="seedNumber" type="number" min="1" max="9999">
+
+        <br><br>
+
+        <label>発見日</label>
+        <input id="seedDate" type="date">
+
+        <br><br>
+
+        <button class="setup" onclick="createSeedData()">
+            💾 初期データ作成
+        </button>
+
+    </details>
+
+    <div class="footer">
+        ブラウザ内に自動保存されます
+    </div>
+
+</div>
+
+<script>
+
+    const STORAGE_KEY = "numberQuestData";
+
+    let data =
+        JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+    if (!data) {
+        data = {
+            current: 49,
+            history: [],
+            specials: {
+                42: null,
+                49: null
+            }
+        };
+        save();
+    }
+
+    /*
+     * 古いバージョンのデータを移行
+    */
+    if (!data.specials) {
+        data.specials = {
+            42: null,
+            49: null
+        };
+
+        save();
+    }
+
+    function save() {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(data)
+        );
+    }
+
+    function formatTarget(n) {
+        return String(n).padStart(4, "＊");
+    }
+
+    function formatDate(d) {
+
+        return new Date(d)
+            .toLocaleDateString(
+                "ja-JP",
+                {
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit"
+                }
+            );
+
+    }
+
+    function render(){
+
+        document.getElementById("target").textContent =
+            formatTarget(data.current);
+
+        document.getElementById("progress").textContent =
+            data.current + " / 9999";
+
+        if(data.history.length > 0){
+
+            const last =
+                data.history[data.history.length - 1];
+
+            const start =
+                new Date(last.date);
+
+            const today =
+                new Date();
+
+            const days =
+                Math.floor(
+                    (today - start) /
+                    (1000 * 60 * 60 * 24)
+                );
+
+            document.getElementById("elapsed")
+                .textContent =
+                `探索 ${days} 日目`;
+
+        } else {
+
+            document.getElementById("elapsed")
+                .textContent =
+                "";
+
+        }
+
+
+
+        const history =
+            document.getElementById("history");
+
+        history.innerHTML = "";
+
+        for(
+            let i = data.history.length - 1;
+            i >= 0;
+            i--
+        ){
+
+            const item =
+                data.history[i];
+
+            let durationText = "";
+
+            if(i > 0){
+
+                const currentDate =
+                    new Date(item.date);
+
+                const previousDate =
+                    new Date(
+                        data.history[i - 1].date
+                    );
+
+                const days =
+                    Math.floor(
+                        (currentDate - previousDate) /
+                        (1000 * 60 * 60 * 24)
+                    );
+
+                if(item.skipped){
+
+                    durationText =
+                        " ⏭️スキップ";
+
+                }else if(i > 0){
+
+                    const currentDate =
+                        new Date(item.date);
+
+                    const previousDate =
+                        new Date(
+                            data.history[i - 1].date
+                        );
+
+                    const days =
+                        Math.floor(
+                            (currentDate - previousDate) /
+                            (1000 * 60 * 60 * 24)
+                        );
+
+                    durationText =
+                        ` ★${days}日 ${getTitle(days)}`;
+
+                }
+            }
+
+            const div =
+                document.createElement("div");
+
+            div.className =
+                "history-item";
+
+            div.innerHTML =
+                `
+            <div class="history-number">
+                ${item.number}
+                <span>
+                    ${formatDate(item.date)}
+                    ${durationText}
+                </span>
+            </div>
+            `;
+
+            history.appendChild(div);
+
+        }
+
+
+        // ===== トリビア =====
+        document.getElementById("trivia")
+            .textContent =
+            getTrivia(data.current);
+
+
+        // ===== スキップボタン =====
+        const skipButton =
+            document.getElementById(
+                "skipButton"
+            );
+
+        skipButton.style.display =
+            (
+                data.current === 42 ||
+                data.current === 49
+            )
+                ? "block"
+                : "none";
+
+        // ===== 欠番コレクション =====
+        const special42Button =
+            document.getElementById(
+                "special42Button"
+            );
+
+        if(special42Button){
+
+            special42Button.textContent =
+                data.specials[42]
+                    ? `☑ 42 ${formatDate(data.specials[42])}`
+                    : "☐ 42 未発見";
+
+            special42Button.className =
+                data.specials[42]
+                    ? "setup special-found"
+                    : "setup special-not-found";
+
+        }
+
+        const special49Button =
+            document.getElementById(
+                "special49Button"
+            );
+
+        if(special49Button){
+
+            special49Button.textContent =
+                data.specials[49]
+                    ? `☑ 49 ${formatDate(data.specials[49])}`
+                    : "☐ 49 未発見";
+
+            special49Button.className =
+                data.specials[49]
+                    ? "setup special-found"
+                    : "setup special-not-found";
+
+        }
+
+        document.getElementById(
+            "specialTitle"
+        ).textContent =
+            (
+                data.specials[42] &&
+                data.specials[49]
+            )
+                ? "🏆 欠番ハンター"
+                : "";
+    }
+
+    function foundNumber() {
+
+        data.history.push({
+            number: data.current,
+            date: new Date().toISOString()
+        });
+
+        data.current++;
+
+        save();
+        render();
+    }
+
+    function skipCurrent(){
+
+        if(
+            !confirm(
+                `${data.current} をスキップしますか？`
+            )
+        ){
+            return;
+        }
+
+        data.history.push({
+            number: data.current,
+            date: new Date().toISOString(),
+            skipped: true
+        });
+
+        data.current++;
+
+        save();
+        render();
+
+    }
+
+    function undoLast() {
+
+        if (data.history.length === 0) {
+            return;
+        }
+
+        const last =
+            data.history.pop();
+
+        data.current =
+            last.number;
+
+        save();
+        render();
+    }
+
+    function skipSpecial(){
+
+        if(
+            !confirm(
+                `${data.current}をスキップしますか？`
+            )
+        ){
+            return;
+        }
+
+        data.current++;
+
+        save();
+        render();
+
+    }
+
+    function createSeedData() {
+
+        const number =
+            Number(
+                document.getElementById("seedNumber").value
+            );
+
+        const date =
+            document.getElementById("seedDate").value;
+
+        if (!number || !date) {
+            alert("番号と日付を入力してください");
+            return;
+        }
+
+        if (!confirm("現在の履歴をすべて削除して初期データを設定します。よろしいですか？")) {
+            return;
+        }
+
+        data.current = number + 1;
+
+        data.history = [
+            {
+                number: number,
+                date: new Date(date).toISOString()
+            }
+        ];
+
+        save();
+        render();
+
+        alert("初期データを設定しました");
+    }
+
+    function exportData(){
+
+        const backup = {
+            exportedAt: new Date().toISOString(),
+            data: data
+        };
+
+        const blob = new Blob(
+            [
+                JSON.stringify(
+                    backup,
+                    null,
+                    2
+                )
+            ],
+            {
+                type:"application/json"
+            }
+        );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        const today =
+            new Date()
+                .toISOString()
+                .split("T")[0];
+
+        a.href = url;
+
+        a.download =
+            `number-quest-${today}.json`;
+
+        a.click();
+
+        URL.revokeObjectURL(url);
+
+    }
+
+    function importData(event){
+
+        const file =
+            event.target.files[0];
+
+        if(!file){
+            return;
+        }
+
+        const reader =
+            new FileReader();
+
+        reader.onload = function(e){
+
+            try{
+
+                const backup =
+                    JSON.parse(
+                        e.target.result
+                    );
+
+                if(
+                    !backup.data ||
+                    !Array.isArray(
+                        backup.data.history
+                    ) ||
+                    typeof backup.data.current !== "number"
+                ){
+                    throw new Error();
+                }
+
+                if(
+                    !confirm(
+                        "現在のデータを上書きしますか？"
+                    )
+                ){
+                    return;
+                }
+
+                data = backup.data;
+
+                save();
+                render();
+
+                alert(
+                    `${data.history.length}件の履歴を復元しました`
+                );
+
+            }catch(err){
+
+                alert(
+                    "バックアップファイルを読み込めません"
+                );
+
+            }
+
+            event.target.value = "";
+
+        };
+
+        reader.readAsText(file);
+
+    }
+
+    function getTitle(days){
+
+        if(days === 0){
+            return "⚡即発見";
+        }
+
+        if(days <= 2){
+            return "🐕散歩の友";
+        }
+
+        if(days <= 6){
+            return "🏅難所";
+        }
+
+        if(days <= 13){
+            return "👑伝説";
+        }
+
+        if(days <= 29){
+            return "💀都市伝説";
+        }
+
+        if(days === 49){
+            return "🚗✨欠番ハンター49✨";
+        }
+
+        return "🌟神話級";
+
+    }
+
+    function getTrivia(number){
+
+        if (number === 42) {
+            return "💡 下2桁42は通常交付では欠番として扱われます。希望ナンバーでは取得できます。";
+        }
+
+        if (number === 49) {
+            return "💡 下2桁49は通常交付では欠番として扱われます。希望ナンバーでは取得できます。";
+        }
+
+        return "";
+    }
+
+    function toggleSpecial(number){
+
+        if(data.specials[number]){
+
+            if(
+                !confirm(
+                    `${number}の発見記録を削除しますか？`
+                )
+            ){
+                return;
+            }
+
+            data.specials[number] = null;
+
+        }else{
+
+            data.specials[number] =
+                new Date().toISOString();
+
+        }
+
+        save();
+        render();
+
+    }
+
+    function hasMissingHunter(){
+
+        return (
+            data.specials[42] &&
+            data.specials[49]
+        );
+
+    }
+
+
+    render();
+
+</script>
+
+<script>
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./service-worker.js");
+    }
+</script>
+
+</body>
+</html>
