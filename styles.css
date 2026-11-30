@@ -229,3 +229,13 @@ label {
     outline: 2px dashed #f59e0b;
 }
 
+
+.kana-grid .kana-plate {
+    background: #fff;
+    color: #166534;
+    font-weight: bold;
+    border: 3px solid #166534;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #166534;
+}
+

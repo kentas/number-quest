@@ -397,7 +397,7 @@ function renderKana() {
         if (hit) { found++; }
         const b = document.createElement("button");
         b.textContent = k;
-        b.className = "setup " + (hit ? "special-found" : "special-not-found")
+        b.className = "setup " + (hit ? "kana-plate" : "special-not-found")
             + (KANA_RARE.includes(k) ? " kana-rare" : "");
         b.onclick = () => toggleKana(k);
         grid.appendChild(b);
@@ -405,13 +405,15 @@ function renderKana() {
 
     document.getElementById("kanaProgress").textContent =
         `発見 ${found} / ${KANA_LIST.length}（点線は使われない・レアな文字）`;
+
+    const latest = KANA_LIST
+        .filter(k => data.kana[k])
+        .sort((a, b) => new Date(data.kana[b]) - new Date(data.kana[a]))[0];
+    document.getElementById("plateKana").textContent = latest || "あ";
 }
 
 function toggleKana(k) {
     if (data.kana[k]) {
-        if (!confirm(`「${k}」の発見記録を削除しますか？`)) {
-            return;
-        }
         data.kana[k] = null;
         document.getElementById("kanaTrivia").textContent = "";
     } else {

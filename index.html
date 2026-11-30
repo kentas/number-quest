@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
@@ -14,14 +14,14 @@
 <body>
 <div class="container">
     <h1>🚗 ナンバークエスト</h1>
-    <div class="subtitle">犬の散歩でナンバー探索 ver 1.1.1</div>
+    <div class="subtitle">犬の散歩でナンバー探索 ver 1.2.0</div>
 
     <!-- プレート -->
     <div class="card">
         <div class="plate">
             <div class="plate-top">名古屋 300</div>
             <div class="plate-middle">
-                <span class="hiragana">あ</span>
+                <span class="hiragana" id="plateKana">あ</span>
                 <span class="target" id="target"></span>
             </div>
         </div>
@@ -44,6 +44,14 @@
             ⏭️ スキップする
         </button>
     </div>
+
+    <!-- ひらがなコレクション -->
+    <details class="card settings-card" open>
+        <summary>🔤 ひらがなコレクション</summary>
+        <div id="kanaProgress"></div>
+        <div id="kanaGrid" class="kana-grid"></div>
+        <div id="kanaTrivia"></div>
+    </details>
 
     <!-- 履歴 -->
     <div class="card">
@@ -68,14 +76,6 @@
         <div id="extraSpecials"></div>
         <input id="extraSpecialNumber" type="number" min="1" placeholder="例: 142, 1149">
         <button class="setup" onclick="addExtraSpecial()">欠番を記録</button>
-    </div>
-
-    <!-- ひらがなコレクション -->
-    <div class="card">
-        <h2>🔤 ひらがなコレクション</h2>
-        <div id="kanaProgress"></div>
-        <div id="kanaGrid" class="kana-grid"></div>
-        <div id="kanaTrivia"></div>
     </div>
 
     <!-- バックアップ -->
