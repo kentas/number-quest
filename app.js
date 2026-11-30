@@ -1,5 +1,7 @@
 const STORAGE_KEY = "numberQuestData";
 
+const MISSING_ENDINGS = [42, 49];
+
 let showAllHistory = false;
 
 let data = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -102,7 +104,8 @@ function render() {
 
     document.getElementById("trivia").textContent = getTrivia(data.current);
     const skipButton = document.getElementById("skipButton");
-    skipButton.style.display = (data.current === 42 || data.current === 49) ? "block" : "none";
+    skipButton.style.display = isMissing(data.current) ? "block" : "none";
+    renderExtraSpecials();
     const special42Button = document.getElementById("special42Button");
 
     if (special42Button) {
@@ -297,13 +300,48 @@ function getTitle(days) {
 }
 
 function getTrivia(number) {
-    if (number === 42) {
-        return "💡 下2桁42は通常交付では欠番として扱われます。希望ナンバーでは取得できます。";
-    }
-    if (number === 49) {
-        return "💡 下2桁49は通常交付では欠番として扱われます。希望ナンバーでは取得できます。";
+    if (isMissing(number)) {
+        return `💡 下2桁${number % 100}は通常交付では欠番として扱われます。希望ナンバーでは取得できます。`;
     }
     return "";
+}
+
+function isMissing(n) {
+    return MISSING_ENDINGS.includes(n % 100);
+}
+
+function renderExtraSpecials() {
+    const box = document.getElementById("extraSpecials");
+    if (!box) { return; }
+    box.innerHTML = "";
+    Object.keys(data.specials)
+        .map(Number)
+        .filter(n => !MISSING_ENDINGS.includes(n) && data.specials[n])
+        .sort((a, b) => a - b)
+        .forEach(n => {
+            const b = document.createElement("button");
+            b.className = "setup special-found";
+            b.textContent = `☑ ${n} ${formatDate(data.specials[n])}`;
+            b.onclick = () => toggleSpecial(n);
+            box.appendChild(b);
+        });
+}
+
+function addExtraSpecial() {
+    const input = document.getElementById("extraSpecialNumber");
+    const n = Number(input.value);
+    if (!Number.isInteger(n) || n < 1 || !isMissing(n)) {
+        alert("下2桁が42または49の番号を入力してください");
+        return;
+    }
+    if (data.specials[n]) {
+        alert(`${n} は記録済みです`);
+        return;
+    }
+    data.specials[n] = new Date().toISOString();
+    input.value = "";
+    save();
+    render();
 }
 
 function toggleSpecial(number) {
