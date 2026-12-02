@@ -14,7 +14,7 @@
 <body>
 <div class="container">
     <h1>🚗 ナンバークエスト</h1>
-    <div class="subtitle">犬の散歩でナンバー探索 ver 1.2.0</div>
+    <div class="subtitle">犬の散歩でナンバー探索 ver 1.3.0</div>
 
     <!-- プレート -->
     <div class="card">
@@ -35,33 +35,42 @@
         <button class="found" onclick="foundNumber()">
             ✅ 発見した！
         </button>
-
         <button class="undo" onclick="undoLast()">
             ↩️ 間違えた！
         </button>
-
         <button id="skipButton" class="undo" style="display:none;" onclick="skipCurrent()">
             ⏭️ スキップする
         </button>
     </div>
 
+    <!-- ボーナスクエスト -->
+    <div class="card">
+        <h2>🎯 ボーナスクエスト</h2>
+        <div class="bonus-plate">
+            <div class="bonus-plate-label">BONUS QUEST</div>
+            <div id="bonusNumber" class="bonus-number"></div>
+            <div id="bonusCaption" class="bonus-plate-caption"></div>
+        </div>
+        <button id="bonusCompleteButton" class="found" onclick="completeBonusQuest()">
+            ✅ ボーナスを発見した！
+        </button>
+        <button id="bonusUndoButton" class="undo" onclick="undoBonusQuest()">
+            ↩️ 間違えた！
+        </button>
+    </div>
+
     <!-- ひらがなコレクション -->
-    <details class="card settings-card">
-        <summary>🔤 ひらがなコレクション</summary>
-        <div id="kanaProgress"></div>
-        <div id="kanaGrid" class="kana-grid"></div>
-        <div id="kanaTrivia"></div>
-    </details>
+<!--    <details class="card settings-card">-->
+<!--        <summary>🔤 ひらがなコレクション</summary>-->
+<!--        <div id="kanaProgress"></div>-->
+<!--        <div id="kanaGrid" class="kana-grid"></div>-->
+<!--        <div id="kanaTrivia"></div>-->
+<!--    </details>-->
 
     <!-- 履歴 -->
     <div class="card">
-        <h2>
-            発見履歴
-            (<span id="historyCount"></span>件)
-        </h2>
-
+        <h2>発見履歴(<span id="historyCount"></span>件)</h2>
         <div id="history"></div>
-
         <button id="historyToggleButton" class="setup" onclick="toggleHistory()">
             さらに表示
         </button>

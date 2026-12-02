@@ -29,6 +29,10 @@ if (!data.specials) {
     save();
 }
 
+if (!data.bonusQuest) {
+    data.bonusQuest = { number: null };
+}
+
 const KANA_LIST = Array.from(
     "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるろわをん"
 );
@@ -52,6 +56,8 @@ if (!data.kana) {
     KANA_LIST.forEach(k => { data.kana[k] = null; });
     save();
 }
+
+ensureBonusQuest();
 
 function save() {
     localStorage.setItem(
@@ -81,11 +87,15 @@ function render() {
     document.getElementById("progress").textContent = data.current + " / 9999";
 
     if (data.history.length > 0) {
-        const last = data.history[data.history.length - 1];
-        const start = new Date(last.date);
-        const today = new Date();
-        const days = Math.floor((today - start) / (1000 * 60 * 60 * 24));
-        document.getElementById("elapsed").textContent = `探索 ${days} 日目`;
+        const last = [...data.history].reverse().find(item => !item.bonus);
+        if (last) {
+            const start = new Date(last.date);
+            const today = new Date();
+            const days = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+            document.getElementById("elapsed").textContent = `探索 ${days} 日目`;
+        } else {
+            document.getElementById("elapsed").textContent = "";
+        }
     } else {
         document.getElementById("elapsed").textContent = "";
     }
@@ -101,13 +111,21 @@ function render() {
         const item = data.history[i];
         let durationText = "";
 
-        if (item.skipped) {
+        if (item.bonus) {
+            durationText = " 🎯ボーナス";
+        } else if (item.skipped) {
             durationText = " ⏭️スキップ";
-        } else if (i > 0) {
-            const currentDate = new Date(item.date);
-            const previousDate = new Date(data.history[i - 1].date);
-            const days = Math.floor((currentDate - previousDate) / (1000 * 60 * 60 * 24));
-            durationText = ` ★${days}日 ${getTitle(days)}`;
+        } else {
+            let previous = i - 1;
+            while (previous >= 0 && data.history[previous].bonus) {
+                previous--;
+            }
+            if (previous >= 0) {
+                const currentDate = new Date(item.date);
+                const previousDate = new Date(data.history[previous].date);
+                const days = Math.floor((currentDate - previousDate) / (1000 * 60 * 60 * 24));
+                durationText = ` ★${days}日 ${getTitle(days)}`;
+            }
         }
 
         const div = document.createElement("div");
@@ -127,6 +145,7 @@ function render() {
     }
 
     document.getElementById("trivia").textContent = getTrivia(data.current);
+    renderBonusQuest();
     const skipButton = document.getElementById("skipButton");
     skipButton.style.display = isMissing(data.current) ? "block" : "none";
     renderExtraSpecials();
@@ -204,7 +223,11 @@ function undoLast() {
         return;
     }
     const last = data.history.pop();
-    data.current = last.number;
+    if (last.bonus) {
+        data.bonusQuest = { number: last.number };
+    } else {
+        data.current = last.number;
+    }
     save();
     render();
 }
@@ -238,6 +261,7 @@ function createSeedData() {
         }
     ];
 
+    ensureBonusQuest();
     save();
     render();
 
@@ -307,6 +331,10 @@ function importData(event) {
                     data.kana = {};
                     KANA_LIST.forEach(k => { data.kana[k] = null; });
                 }
+                if (!data.bonusQuest) {
+                    data.bonusQuest = { number: null };
+                }
+                ensureBonusQuest();
                 save();
                 render();
                 alert(`${data.history.length}件の履歴を復元しました`);
@@ -337,6 +365,81 @@ function getTrivia(number) {
 
 function isMissing(n) {
     return MISSING_ENDINGS.includes(n % 100);
+}
+
+function ensureBonusQuest() {
+    const number = data.bonusQuest && data.bonusQuest.number;
+    const isValid = Number.isInteger(number) && number >= 1 && number <= 9999;
+    const isCompleted = isValid && data.history.some(item => item.number === number);
+    if (!isValid || isCompleted) {
+        data.bonusQuest = { number: generateBonusNumber(number) };
+        save();
+    }
+}
+
+function generateBonusNumber(excludedNumber) {
+    const unavailable = new Set(data.history.map(item => item.number));
+    if (Number.isInteger(excludedNumber)) {
+        unavailable.add(excludedNumber);
+    }
+
+    const candidates = [];
+    for (let number = 1; number <= 9999; number++) {
+        if (!unavailable.has(number)) {
+            candidates.push(number);
+        }
+    }
+    return candidates.length
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : null;
+}
+
+function renderBonusQuest() {
+    const numberElement = document.getElementById("bonusNumber");
+    const captionElement = document.getElementById("bonusCaption");
+    const button = document.getElementById("bonusCompleteButton");
+    const undoButton = document.getElementById("bonusUndoButton");
+    const number = data.bonusQuest.number;
+    numberElement.textContent = number === null ? "CLEAR!" : number;
+    captionElement.textContent = number === null
+        ? "すべての番号をクリアしました！"
+        : "この番号を見つけたら達成！";
+    button.style.display = number === null ? "none" : "block";
+    undoButton.style.display = "block";
+}
+
+function completeBonusQuest() {
+    const number = data.bonusQuest.number;
+    if (number === null) {
+        return;
+    }
+
+    data.history.push({
+        number,
+        date: new Date().toISOString(),
+        bonus: true
+    });
+    data.bonusQuest = { number: generateBonusNumber(number) };
+    save();
+    render();
+}
+
+function undoBonusQuest() {
+    let bonusIndex = -1;
+    for (let i = data.history.length - 1; i >= 0; i--) {
+        if (data.history[i].bonus) {
+            bonusIndex = i;
+            break;
+        }
+    }
+    if (bonusIndex === -1) {
+        return;
+    }
+
+    const [lastBonus] = data.history.splice(bonusIndex, 1);
+    data.bonusQuest = { number: lastBonus.number };
+    save();
+    render();
 }
 
 function renderExtraSpecials() {

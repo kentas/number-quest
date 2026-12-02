@@ -65,6 +65,39 @@ h2 {
     line-height: 1.4;
 }
 
+.bonus-plate {
+    max-width: 380px;
+    margin: 16px auto 22px;
+    padding: 14px 20px 16px;
+    background: #111827;
+    border: 3px solid #facc15;
+    border-radius: 14px;
+    box-shadow: 0 0 18px rgba(250, 204, 21, .18), inset 0 0 0 2px #111827, inset 0 0 0 3px #a16207;
+    text-align: center;
+}
+
+.bonus-plate-label {
+    color: #facc15;
+    font-size: .85rem;
+    font-weight: bold;
+    letter-spacing: .22em;
+}
+
+.bonus-number {
+    padding: 4px 0;
+    color: #facc15;
+    font-size: clamp(3rem, 12vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .08em;
+}
+
+.bonus-plate-caption {
+    color: #fde68a;
+    font-size: .9rem;
+}
+
 button {
     width: 100%;
     border: none;
@@ -238,4 +271,3 @@ label {
     border-radius: 6px;
     box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #166534;
 }
-
