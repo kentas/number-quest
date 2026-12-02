@@ -67,7 +67,7 @@ function save() {
 }
 
 function formatTarget(n) {
-    return String(n).padStart(4, "＊");
+    return String(n).padStart(4, "＊").replace(/^(.{2})(.{2})$/, "$1-$2");
 }
 
 function formatDate(d) {
@@ -371,7 +371,7 @@ function ensureBonusQuest() {
     const number = data.bonusQuest && data.bonusQuest.number;
     const isValid = Number.isInteger(number) && number >= 1 && number <= 9999;
     const isCompleted = isValid && data.history.some(item => item.number === number);
-    if (!isValid || isCompleted) {
+    if (!isValid || isMissing(number) || isCompleted) {
         data.bonusQuest = { number: generateBonusNumber(number) };
         save();
     }
@@ -385,7 +385,7 @@ function generateBonusNumber(excludedNumber) {
 
     const candidates = [];
     for (let number = 1; number <= 9999; number++) {
-        if (!unavailable.has(number)) {
+        if (!unavailable.has(number) && !isMissing(number)) {
             candidates.push(number);
         }
     }
@@ -400,7 +400,10 @@ function renderBonusQuest() {
     const button = document.getElementById("bonusCompleteButton");
     const undoButton = document.getElementById("bonusUndoButton");
     const number = data.bonusQuest.number;
-    numberElement.textContent = number === null ? "CLEAR!" : number;
+    const formattedNumber = number === null
+        ? "CLEAR!"
+        : String(number).padStart(4, "＊").replace(/^(.{2})(.{2})$/, "$1-$2");
+    numberElement.textContent = formattedNumber;
     captionElement.textContent = number === null
         ? "すべての番号をクリアしました！"
         : "この番号を見つけたら達成！";
@@ -437,7 +440,11 @@ function undoBonusQuest() {
     }
 
     const [lastBonus] = data.history.splice(bonusIndex, 1);
-    data.bonusQuest = { number: lastBonus.number };
+    data.bonusQuest = {
+        number: isMissing(lastBonus.number)
+            ? generateBonusNumber(lastBonus.number)
+            : lastBonus.number
+    };
     save();
     render();
 }
